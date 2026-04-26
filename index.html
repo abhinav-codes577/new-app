@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tea Stall - Fully Responsive</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-image: url('bg.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            margin: 0; padding: 10px; /* Padding kam ki mobile ke liye */
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .header-container { width: 100%; max-width: 450px; text-align: center; position: relative; }
+
+        .bell-icon {
+            position: absolute; right: 10px; top: 15px;
+            font-size: 20px; cursor: pointer; background: white;
+            padding: 8px; border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .shop-header {
+            color: white; background: rgba(0, 0, 0, 0.75);
+            padding: 15px; border-radius: 12px; margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px; border-radius: 15px;
+            width: 95%; /* Mobile par screen ka 95% cover karega */
+            max-width: 400px; /* Badi screen par 400px se bada nahi hoga */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            box-sizing: border-box; /* Isse padding width ke andar rehti hai */
+        }
+
+        .step { display: none; }
+        .active { display: block !important; }
+
+        input, select {
+            width: 100%; padding: 12px; margin: 8px 0;
+            border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;
+            font-size: 16px; /* Mobile par zoom issue nahi hoga */
+        }
+
+        .btn {
+            background-color: #5d4037; color: white;
+            padding: 14px; border: none; border-radius: 8px;
+            width: 100%; font-size: 16px; cursor: pointer; font-weight: bold;
+        }
+
+        /* --- Floating Quality Box (Responsive) --- */
+        .quality-box {
+            position: fixed; bottom: 10px; right: 10px; 
+            width: 200px; /* Mobile ke liye thoda chota */
+            background-color: #5d4037; color: #fff; padding: 10px; 
+            border-radius: 10px; text-align: center; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
+            border: 2px solid #ff9800; z-index: 1000;
+        }
+
+        .quality-box p { margin: 0; font-size: 13px; }
+
+        /* Media Query for Mobile Screens */
+        @media (max-width: 480px) {
+            .quality-box {
+                width: 160px; /* Bahut choti screen par aur chota */
+                font-size: 11px;
+                bottom: 5px; right: 5px;
+            }
+            .shop-header h1 { font-size: 22px; }
+            .form-container { padding: 15px; }
+        }
+
+        /* Modal / Receipt */
+        .modal {
+            display: none; position: fixed; z-index: 2000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+        }
+        .modal-content {
+            background: white; margin: 10% auto; padding: 20px;
+            width: 90%; max-width: 350px; border-radius: 12px; position: relative;
+        }
+        .close-btn { position: absolute; right: 15px; top: 10px; font-size: 30px; cursor: pointer; }
+    </style>
+</head>
+<body onload="checkPreviousOrder()">
+
+    <div class="quality-box">
+        <p><b>Bhai yahan chai ki price mat dekho...</b></p>
+        <p style="font-style: italic; color: #ffcc80;">Bas quality dekho! 👍</p>
+    </div>
+
+    <div class="header-container">
+        <div class="bell-icon" onclick="showHistory()">🔔</div>
+        <header class="shop-header">
+            <h1>☕ DOST KI CHAI</h1>
+            <p>Quality Over Price</p>
+        </header>
+    </div>
+
+    <div class="form-container">
+        <div id="step1" class="step active">
+            <h2 style="margin-top:0;">Order Details</h2>
+            <input type="text" id="custName" placeholder="Name" oninput="validateStep1()" onkeydown="handleEnter(event, 'tableNo')">
+            <input type="text" id="tableNo" placeholder="Table No" oninput="validateStep1()" onkeydown="handleEnter(event, 'teaQty')">
+            
+            <label>Tea Qty:</label>
+            <input type="number" id="teaQty" value="0" min="0" onkeydown="handleEnter(event, 'coldQty')">
+            
+            <label>Cold-drink Qty:</label>
+            <input type="number" id="coldQty" value="0" min="0" onkeydown="handleEnter(event, 'snackQty')">
+            
+            <label>Snack Qty:</label>
+            <input type="number" id="snackQty" value="0" min="0" onkeydown="handleEnter(event, 'next1')">
+            
+            <button id="next1" class="btn" onclick="goToStep2()" disabled>Next (Enter)</button>
+        </div>
+
+        <div id="step2" class="step">
+            <h2>Preferences</h2>
+            <div id="teaOptions" style="display:none;">
+                <label>Tea Size:</label>
+                <select id="teaSize"><option>Choti Cup</option><option>Badi Cup</option></select>
+            </div>
+            <div id="coldOptions" style="display:none;">
+                <label>Cold-drink Size:</label>
+                <select id="coldSize"><option>400ml</option><option>2 Liter</option></select>
+            </div>
+            <div id="snackOptions" style="display:none;">
+                <label>Snack Type:</label>
+                <select id="snackType"><option>Biscut</option><option>Bun Toast</option></select>
+            </div>
+            <button class="btn" onclick="nextStep(3)">Next</button>
+        </div>
+
+        <div id="step3" class="step" style="text-align: center;">
+            <h1 style="color: #2e7d32;">Confirm?</h1>
+            <button class="btn" onclick="confirmAndSave()">Save & Receipt</button>
+        </div>
+    </div>
+
+    <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Receipt</h2>
+            <div id="receiptContent" style="background:#fdf5e6; padding:15px; border:1px dashed #795548;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ENTER LOGIC
+        function handleEnter(event, nextId) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                const nextElement = document.getElementById(nextId);
+                if (nextElement) {
+                    if (nextElement.tagName === "BUTTON") {
+                        if (!nextElement.disabled) nextElement.click();
+                    } else {
+                        nextElement.focus();
+                        if(nextElement.type === "number") nextElement.select();
+                    }
+                }
+            }
+        }
+
+        function validateStep1() {
+            const name = document.getElementById('custName').value.trim();
+            const table = document.getElementById('tableNo').value.trim();
+            document.getElementById('next1').disabled = !(name !== "" && table !== "");
+        }
+
+        function goToStep2() {
+            const t = parseInt(document.getElementById('teaQty').value) || 0;
+            const c = parseInt(document.getElementById('coldQty').value) || 0;
+            const s = parseInt(document.getElementById('snackQty').value) || 0;
+            
+            document.getElementById('teaOptions').style.display = t > 0 ? "block" : "none";
+            document.getElementById('coldOptions').style.display = c > 0 ? "block" : "none";
+            document.getElementById('snackOptions').style.display = s > 0 ? "block" : "none";
+            nextStep(2);
+        }
+
+        function nextStep(step) {
+            const allSteps = document.querySelectorAll('.step');
+            allSteps.forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function confirmAndSave() {
+            const name = document.getElementById('custName').value;
+            const res = `<b>Name:</b> ${name}<br><b>Ordered Successfully!</b>`; 
+            localStorage.setItem("myLastOrder", res);
+            document.getElementById('receiptContent').innerHTML = res;
+            document.getElementById('receiptModal').style.display = "block";
+        }
+
+        function showHistory() {
+            const history = localStorage.getItem("myLastOrder");
+            document.getElementById('receiptContent').innerHTML = history ? history : "No history.";
+            document.getElementById('receiptModal').style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById('receiptModal').style.display = "none";
+            location.reload(); 
+        }
+    </script>
+</body>
+</html>
